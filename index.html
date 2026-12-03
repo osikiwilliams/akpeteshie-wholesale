@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Osiki Akpeteshie Wholesale</title>
+  <meta name="description" content="Stock, sales, staff and revenue management for Osiki Akpeteshie wholesale stores.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- =====================================================
+       LOGIN SCREEN
+       ===================================================== -->
+  <main id="login-screen" class="login-screen">
+    <section class="login-panel">
+      <div class="brand brand--dark">
+        <span class="brand-mark">O</span>
+        <div>
+          <p class="brand-name">Osiki Akpeteshie</p>
+          <p class="brand-sub">Wholesale Management</p>
+        </div>
+      </div>
+
+      <h1 class="login-title">Sign in</h1>
+      <p class="muted">Use the email and password given to you by the owner.</p>
+
+      <p id="config-warning" class="alert alert-warning" hidden>
+        The system is not connected yet. Open <strong>app.js</strong> and enter your Supabase project URL and public key in the configuration section.
+      </p>
+
+      <form id="login-form" class="stack" novalidate>
+        <div class="field">
+          <label for="login-email">Email</label>
+          <input id="login-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input id="login-password" type="password" autocomplete="current-password" placeholder="Your password" required>
+        </div>
+        <p id="login-error" class="form-error" role="alert" hidden></p>
+        <button id="login-button" type="submit" class="btn btn-primary btn-block btn-large">Sign in</button>
+      </form>
+    </section>
+
+    <aside class="login-art" aria-hidden="true">
+      <div class="stripe"></div>
+      <p class="login-art-quote">Every drum.<br>Every store.<br>Every cedi.</p>
+      <p class="login-art-note">Stock, sales and staff for all your wholesale stores in one place.</p>
+    </aside>
+  </main>
+
+  <!-- =====================================================
+       APP SHELL (shown after login)
+       ===================================================== -->
+  <div id="app-shell" class="app-shell" hidden>
+
+    <!-- Sidebar navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Main navigation">
+      <div class="stripe"></div>
+      <div class="brand">
+        <span class="brand-mark">O</span>
+        <div>
+          <p class="brand-name">Osiki Akpeteshie</p>
+          <p class="brand-sub">Wholesale Management</p>
+        </div>
+      </div>
+
+      <nav class="nav">
+        <button type="button" class="nav-link" data-view="dashboard-view" data-roles="owner employee">
+          <span class="nav-icon">◧</span><span class="nav-text">Dashboard</span>
+        </button>
+        <button type="button" class="nav-link" data-view="stores-view" data-roles="owner">
+          <span class="nav-icon">⌂</span><span class="nav-text">Stores</span>
+        </button>
+        <button type="button" class="nav-link" data-view="products-view" data-roles="owner employee">
+          <span class="nav-icon">▤</span><span class="nav-text" id="nav-products-label">Products / Stock</span>
+        </button>
+        <button type="button" class="nav-link" data-view="sale-view" data-roles="owner employee">
+          <span class="nav-icon">＋</span><span class="nav-text">Record Sale</span>
+        </button>
+        <button type="button" class="nav-link" data-view="history-view" data-roles="owner employee">
+          <span class="nav-icon">☰</span><span class="nav-text">Sales History</span>
+        </button>
+        <button type="button" class="nav-link" data-view="employees-view" data-roles="owner">
+          <span class="nav-icon">☺</span><span class="nav-text">Employees</span>
+        </button>
+        <button type="button" class="nav-link" data-view="settings-view" data-roles="owner">
+          <span class="nav-icon">⚙</span><span class="nav-text">Settings</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <p id="sidebar-user-email" class="sidebar-email"></p>
+        <p id="sidebar-user-role" class="badge badge-light"></p>
+        <button id="logout-button" type="button" class="btn btn-sidebar btn-block">Logout</button>
+      </div>
+    </aside>
+    <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+    <div class="main">
+      <header class="topbar">
+        <button id="menu-button" type="button" class="menu-button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+        <div class="topbar-titles">
+          <h1 id="page-title" class="page-title">Dashboard</h1>
+          <p id="page-subtitle" class="muted"></p>
+        </div>
+        <div class="topbar-right">
+          <p id="today-label" class="today-label"></p>
+          <button id="refresh-button" type="button" class="btn btn-secondary btn-small">Refresh</button>
+        </div>
+      </header>
+
+      <div class="content">
+
+        <!-- ===================== DASHBOARD ===================== -->
+        <section id="dashboard-view" class="view" data-title="Dashboard" data-view-roles="owner employee">
+          <div id="employee-store-banner" class="store-banner" hidden>
+            <p class="eyebrow">Your store</p>
+            <h2 id="employee-store-name" class="store-banner-name"></h2>
+          </div>
+
+          <div class="stat-grid">
+            <article class="stat-card" data-roles="owner">
+              <p class="stat-label">Total Stores</p>
+              <p id="stat-total-stores" class="stat-value">0</p>
+              <p id="stat-total-stores-note" class="stat-note">active stores</p>
+            </article>
+            <article class="stat-card">
+              <p class="stat-label">Total Stock</p>
+              <p id="stat-total-stock" class="stat-value">0</p>
+              <p id="stat-total-stock-note" class="stat-note">drums</p>
+            </article>
+            <article class="stat-card">
+              <p class="stat-label">Sold Today</p>
+              <p id="stat-sold-today" class="stat-value">0</p>
+              <p class="stat-note">gallons</p>
+            </article>
+            <article class="stat-card stat-card--accent">
+              <p class="stat-label">Revenue Today</p>
+              <p id="stat-revenue-today" class="stat-value">GH₵0</p>
+              <p id="stat-sales-today-count" class="stat-note">0 sales</p>
+            </article>
+            <article class="stat-card stat-card--alert">
+              <p class="stat-label">Low Stock</p>
+              <p id="stat-low-stock" class="stat-value">0</p>
+              <p class="stat-note">products need restocking</p>
+            </article>
+          </div>
+
+          <div class="panel-grid panel-grid--wide-left">
+            <section class="panel">
+              <header class="panel-header">
+                <div>
+                  <h2 id="store-performance-title">Store performance</h2>
+                  <p class="muted">Today's figures</p>
+                </div>
+              </header>
+              <div id="store-performance-list" class="store-performance-list"></div>
+            </section>
+
+            <section class="panel">
+              <header class="panel-header">
+                <div>
+                  <h2>Low-stock products</h2>
+                  <p class="muted">At or below their threshold</p>
+                </div>
+              </header>
+              <div id="low-stock-list" class="low-stock-list"></div>
+            </section>
+          </div>
+
+          <div class="panel-grid">
+            <section class="panel">
+              <header class="panel-header">
+                <div>
+                  <h2>Revenue by date</h2>
+                  <p class="muted">Last 7 days</p>
+                </div>
+              </header>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Date</th><th class="num">Gallons sold</th><th class="num">Sales</th><th class="num">Revenue</th></tr>
+                  </thead>
+                  <tbody id="revenue-by-date-body"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="panel" data-roles="owner">
+              <header class="panel-header">
+                <div>
+                  <h2>Revenue by store</h2>
+                  <p class="muted">All time</p>
+                </div>
+              </header>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Store</th><th class="num">Gallons sold</th><th class="num">Revenue</th></tr>
+                  </thead>
+                  <tbody id="revenue-by-store-body"></tbody>
+                  <tfoot>
+                    <tr><th>Total revenue</th><th class="num" id="revenue-total-quantity">0</th><th class="num" id="revenue-total-all">GH₵0</th></tr>
+                  </tfoot>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <section class="panel">
+            <header class="panel-header">
+              <div>
+                <h2>Recent sales</h2>
+                <p class="muted">Latest 8 sales</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-small" data-go-to="history-view">View all</button>
+            </header>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Date</th><th>Store</th><th>Product</th><th>Customer / Bar</th><th class="num">Gallons</th><th class="num">Total</th></tr>
+                </thead>
+                <tbody id="recent-sales-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- ===================== STORES (owner) ===================== -->
+        <section id="stores-view" class="view" data-title="Stores" data-view-roles="owner" hidden>
+          <div class="panel-grid panel-grid--form">
+            <section class="panel">
+              <header class="panel-header"><h2>Add store</h2></header>
+              <form id="add-store-form" class="stack" novalidate>
+                <div class="field">
+                  <label for="store-location">Store location</label>
+                  <input id="store-location" type="text" maxlength="80" placeholder="e.g. Kade">
+                </div>
+                <p id="add-store-error" class="form-error" role="alert" hidden></p>
+                <button id="add-store-button" type="submit" class="btn btn-primary">Add store</button>
+              </form>
+            </section>
+
+            <section class="panel">
+              <header class="panel-header">
+                <h2>All stores</h2>
+                <input id="store-search" type="search" class="search-input" placeholder="Search stores" aria-label="Search stores">
+              </header>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Location</th><th class="num">Stock (drums)</th><th class="num">Products</th><th>Status</th><th>Created</th><th class="actions-col">Actions</th></tr>
+                  </thead>
+                  <tbody id="stores-table-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===================== PRODUCTS / STOCK ===================== -->
+        <section id="products-view" class="view" data-title="Products / Stock" data-view-roles="owner employee" hidden>
+          <div class="panel-grid" data-roles="owner">
+            <section class="panel">
+              <header class="panel-header"><h2>Add product</h2></header>
+              <form id="add-product-form" class="stack" novalidate>
+                <div class="field">
+                  <label for="product-store">Store</label>
+                  <select id="product-store"></select>
+                </div>
+                <div class="field">
+                  <label for="product-name">Product name</label>
+                  <input id="product-name" type="text" maxlength="80" value="Akpeteshie">
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="product-quantity">Starting stock (drums)</label>
+                    <input id="product-quantity" type="number" min="0" step="0.01" inputmode="decimal" value="0">
+                  </div>
+                  <div class="field">
+                    <label for="product-gallons-per-drum">Gallons per drum</label>
+                    <input id="product-gallons-per-drum" type="number" min="0" step="0.01" inputmode="decimal">
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="product-threshold">Low-stock threshold (drums)</label>
+                  <input id="product-threshold" type="number" min="0" step="0.01" inputmode="decimal" value="5">
+                </div>
+                <p id="add-product-error" class="form-error" role="alert" hidden></p>
+                <button id="add-product-button" type="submit" class="btn btn-primary">Add product</button>
+              </form>
+            </section>
+
+            <section class="panel">
+              <header class="panel-header"><h2>Add stock</h2></header>
+              <form id="add-stock-form" class="stack" novalidate>
+                <div class="field">
+                  <label for="stock-store">Store</label>
+                  <select id="stock-store"></select>
+                </div>
+                <div class="field">
+                  <label for="stock-product">Product</label>
+                  <select id="stock-product"></select>
+                </div>
+                <div class="field">
+                  <label for="stock-quantity">Drums to add</label>
+                  <input id="stock-quantity" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 100">
+                </div>
+                <p id="stock-current" class="hint"></p>
+                <p id="add-stock-error" class="form-error" role="alert" hidden></p>
+                <button id="add-stock-button" type="submit" class="btn btn-primary">Add stock</button>
+              </form>
+            </section>
+          </div>
+
+          <section class="panel">
+            <header class="panel-header">
+              <h2>Stock levels</h2>
+              <div class="panel-tools">
+                <select id="product-store-filter" aria-label="Filter by store" data-roles="owner"></select>
+                <input id="product-search" type="search" class="search-input" placeholder="Search products" aria-label="Search products">
+              </div>
+            </header>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Store</th><th>Product</th><th class="num">Stock (drums)</th><th class="num">Gallons</th><th class="num">Gallons / drum</th><th class="num">Low-stock at</th><th>Status</th>
+                    <th class="actions-col" data-roles="owner">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="products-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </section>
+
+        <!-- ===================== RECORD SALE ===================== -->
+        <section id="sale-view" class="view" data-title="Record Sale" data-view-roles="owner employee" hidden>
+          <div class="sale-layout">
+            <section class="panel">
+              <header class="panel-header"><h2>New sale</h2></header>
+              <form id="sale-form" class="stack" novalidate>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="sale-store">Store</label>
+                    <select id="sale-store"></select>
+                  </div>
+                  <div class="field">
+                    <label for="sale-product">Product</label>
+                    <select id="sale-product"></select>
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="sale-quantity">Quantity sold (gallons)</label>
+                    <input id="sale-quantity" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 20">
+                  </div>
+                  <div class="field">
+                    <label for="sale-price">Selling price per gallon (GH₵)</label>
+                    <input id="sale-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 120">
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="sale-customer">Customer / Bar name</label>
+                    <input id="sale-customer" type="text" maxlength="120" list="customer-suggestions" placeholder="e.g. ABC Bar">
+                  </div>
+                  <div class="field">
+                    <label for="sale-date">Sale date</label>
+                    <input id="sale-date" type="date">
+                    <p id="sale-date-hint" class="hint" hidden>Employees record sales for today only.</p>
+                  </div>
+                </div>
+                <datalist id="customer-suggestions"></datalist>
+                <p id="sale-error" class="form-error" role="alert" hidden></p>
+                <button id="sale-submit" type="submit" class="btn btn-primary btn-large">Save sale</button>
+              </form>
+            </section>
+
+            <aside class="panel total-panel">
+              <p class="eyebrow">Total amount</p>
+              <p id="sale-total" class="sale-total">GH₵0</p>
+              <p id="sale-total-breakdown" class="muted">Quantity × selling price</p>
+              <dl class="summary-list">
+                <div><dt>Available stock</dt><dd id="sale-available">—</dd></div>
+                <div><dt>Stock after sale</dt><dd id="sale-remaining">—</dd></div>
+              </dl>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ===================== SALES HISTORY ===================== -->
+        <section id="history-view" class="view" data-title="Sales History" data-view-roles="owner employee" hidden>
+          <section class="panel">
+            <form id="sales-filter-form" class="filters" novalidate>
+              <div class="field" data-roles="owner">
+                <label for="filter-store">Store</label>
+                <select id="filter-store"></select>
+              </div>
+              <div class="field">
+                <label for="filter-date-from">From</label>
+                <input id="filter-date-from" type="date">
+              </div>
+              <div class="field">
+                <label for="filter-date-to">To</label>
+                <input id="filter-date-to" type="date">
+              </div>
+              <div class="field">
+                <label for="filter-product">Product</label>
+                <select id="filter-product"></select>
+              </div>
+              <div class="field">
+                <label for="filter-customer">Customer / Bar</label>
+                <input id="filter-customer" type="text" list="customer-suggestions" placeholder="Any customer">
+              </div>
+              <div class="field">
+                <label for="filter-search">Search</label>
+                <input id="filter-search" type="search" placeholder="Search sales">
+              </div>
+              <div class="filter-actions">
+                <button id="filter-apply" type="submit" class="btn btn-primary">Apply filters</button>
+                <button id="filter-reset" type="button" class="btn btn-secondary">Reset</button>
+              </div>
+            </form>
+          </section>
+
+          <div class="stat-grid stat-grid--three">
+            <article class="stat-card">
+              <p class="stat-label">Sales shown</p>
+              <p id="history-count" class="stat-value">0</p>
+            </article>
+            <article class="stat-card">
+              <p class="stat-label">Quantity</p>
+              <p id="history-quantity" class="stat-value">0</p>
+              <p class="stat-note">gallons</p>
+            </article>
+            <article class="stat-card stat-card--accent">
+              <p class="stat-label">Revenue</p>
+              <p id="history-revenue" class="stat-value">GH₵0</p>
+            </article>
+          </div>
+
+          <section class="panel">
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Date</th><th>Store</th><th>Product</th><th>Customer / Bar</th><th class="num">Quantity</th><th class="num">Selling Price</th><th class="num">Total Amount</th></tr>
+                </thead>
+                <tbody id="sales-table-body"></tbody>
+              </table>
+            </div>
+            <p id="history-limit-note" class="hint" hidden></p>
+          </section>
+        </section>
+
+        <!-- ===================== EMPLOYEES (owner) ===================== -->
+        <section id="employees-view" class="view" data-title="Employees" data-view-roles="owner" hidden>
+          <div class="panel-grid panel-grid--form">
+            <section class="panel">
+              <header class="panel-header"><h2>Add employee</h2></header>
+              <form id="add-employee-form" class="stack" novalidate>
+                <div class="field">
+                  <label for="employee-email">Employee email</label>
+                  <input id="employee-email" type="email" autocomplete="off" placeholder="kade.store@example.com">
+                </div>
+                <div class="field">
+                  <label for="employee-password">Starting password</label>
+                  <input id="employee-password" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+                </div>
+                <div class="field">
+                  <label for="employee-store">Assigned store</label>
+                  <select id="employee-store"></select>
+                </div>
+                <p id="add-employee-error" class="form-error" role="alert" hidden></p>
+                <button id="add-employee-button" type="submit" class="btn btn-primary">Create employee</button>
+                <p class="hint">Give the employee this email and password. They will only see the store you assign.</p>
+              </form>
+            </section>
+
+            <section class="panel">
+              <header class="panel-header">
+                <h2>Team</h2>
+                <input id="employee-search" type="search" class="search-input" placeholder="Search employees" aria-label="Search employees">
+              </header>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Email</th><th>Role</th><th>Assigned store</th><th>Account status</th><th class="actions-col">Actions</th></tr>
+                  </thead>
+                  <tbody id="employees-table-body"></tbody>
+                </table>
+              </div>
+
+              <div id="invites-section" class="invites-section" hidden>
+                <h3>Waiting for account creation</h3>
+                <p class="hint">These emails will be assigned to their store as soon as their account is created.</p>
+                <div class="table-wrap">
+                  <table class="data-table">
+                    <thead><tr><th>Email</th><th>Store</th><th class="actions-col">Actions</th></tr></thead>
+                    <tbody id="invites-table-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===================== SETTINGS (owner) ===================== -->
+        <section id="settings-view" class="view" data-title="Settings" data-view-roles="owner" hidden>
+          <div class="panel-grid">
+            <section class="panel">
+              <header class="panel-header"><h2>Your account</h2></header>
+              <dl class="summary-list">
+                <div><dt>Email</dt><dd id="settings-email"></dd></div>
+                <div><dt>Role</dt><dd id="settings-role"></dd></div>
+              </dl>
+              <form id="password-form" class="stack" novalidate>
+                <h3>Change password</h3>
+                <div class="field">
+                  <label for="new-password">New password</label>
+                  <input id="new-password" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+                </div>
+                <div class="field">
+                  <label for="confirm-password">Confirm new password</label>
+                  <input id="confirm-password" type="password" autocomplete="new-password">
+                </div>
+                <p id="password-error" class="form-error" role="alert" hidden></p>
+                <button id="password-button" type="submit" class="btn btn-primary">Update password</button>
+              </form>
+            </section>
+
+            <section class="panel">
+              <header class="panel-header"><h2>System</h2></header>
+              <dl class="summary-list">
+                <div><dt>Currency</dt><dd>Ghana Cedi (GH₵)</dd></div>
+                <div><dt>Stock unit</dt><dd>Drums (sales recorded in gallons)</dd></div>
+                <div><dt>Default gallons per drum</dt><dd id="settings-gallons-per-drum"></dd></div>
+                <div><dt>Business time zone</dt><dd id="settings-timezone"></dd></div>
+                <div><dt>Database</dt><dd id="settings-project-url"></dd></div>
+              </dl>
+              <p class="hint">Each product can have its own drum size (Products / Stock → Edit). Sales are permanent financial records and cannot be deleted. Stores are deactivated instead of deleted so their history is kept.</p>
+            </section>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================
+       SHARED UI: modal, toasts, loading overlay
+       ===================================================== -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <h2 id="modal-title" class="modal-title"></h2>
+      <div id="modal-body" class="modal-body"></div>
+      <p id="modal-error" class="form-error" role="alert" hidden></p>
+      <div class="modal-actions">
+        <button id="modal-cancel" type="button" class="btn btn-secondary">Cancel</button>
+        <button id="modal-confirm" type="button" class="btn btn-primary">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <div id="loading-overlay" class="loading-overlay" hidden>
+    <div class="spinner"></div>
+    <p id="loading-text">Loading...</p>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
